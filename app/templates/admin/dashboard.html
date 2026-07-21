@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+    <article>
+        <header><strong>Orders</strong></header>
+        <p style="font-size:2rem;">{{ order_count }}</p>
+    </article>
+    <article>
+        <header><strong>Products</strong></header>
+        <p style="font-size:2rem;">{{ product_count }}</p>
+    </article>
+    <article>
+        <header><strong>Revenue (paid)</strong></header>
+        <p style="font-size:2rem;">৳{{ "%.2f"|format(total_revenue) }}</p>
+    </article>
+    <article>
+        <header><strong>Low Stock</strong></header>
+        <p style="font-size:2rem;{% if low_stock_count > 0 %}color:red;{% endif %}">{{ low_stock_count }}</p>
+    </article>
+</div>
+
+{% if low_stock_products %}
+<h2>Low Stock Products</h2>
+<table>
+    <thead>
+        <tr><th>SKU</th><th>Name</th><th>Stock</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for p in low_stock_products %}
+        <tr>
+            <td>{{ p.sku }}</td>
+            <td>{{ p.name }}</td>
+            <td style="color:red;">{{ p.stock_qty }}</td>
+            <td><a href="/dashboard/inventory/low-stock">Restock</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+{% if recent_orders %}
+<h2>Recent Orders</h2>
+<table>
+    <thead>
+        <tr><th>Order</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+        {% for order in recent_orders %}
+        {% set colors = {"confirmed":"blue","paid":"green","processing":"orange","shipped":"purple","delivered":"green","cancelled":"red","refunded":"red"} %}
+        <tr>
+            <td><a href="/dashboard/orders/{{ order.id }}"><code>{{ order.id|string|truncate(12) }}</code></a></td>
+            <td>{{ order.items|length }}</td>
+            <td>৳{{ "%.2f"|format(order.grand_total) }}</td>
+            <td><span style="color:{{ colors.get(order.status, 'gray') }};font-weight:bold;">{{ order.status }}</span></td>
+            <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

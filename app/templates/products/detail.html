@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<a href="/products" class="outline" style="margin-bottom:1rem;display:inline-block;">← Back to Products</a>
+
+<article style="border:none;box-shadow:none;padding:0;">
+    <div class="detail-layout">
+        {% if product.image_url %}
+        <div class="detail-image">
+            <img src="{{ product.image_url }}" alt="{{ product.name }}">
+        </div>
+        {% endif %}
+        <div class="detail-info">
+            <h1>{{ product.name }}</h1>
+            <div class="detail-price">৳{{ "%.2f"|format(product.price) }}</div>
+            <div class="detail-desc">{{ product.description }}</div>
+            <div class="detail-meta">
+                SKU: <strong>{{ product.sku }}</strong> · Stock: <strong>{{ product.stock_qty }}</strong>
+            </div>
+            <button
+                class="outline"
+                hx-get="/products/{{ product.id }}/add-to-cart"
+                hx-target="#cart-count"
+                hx-swap="innerHTML"
+                {% if product.stock_qty < 1 %}disabled{% endif %}
+            >
+                {% if product.stock_qty < 1 %}Sold Out{% else %}Add to Cart{% endif %}
+            </button>
+        </div>
+    </div>
+</article>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed{% endblock %}
+{% block content %}
+<article style="text-align:center;">
+    <h1>✅ Order Confirmed!</h1>
+    <p>Thank you for your purchase.</p>
+    <p>Order ID: <code>{{ order.id }}</code></p>
+    <p>Total: <strong>৳{{ "%.2f"|format(order.grand_total) }}</strong></p>
+    <a href="/orders/{{ order.id }}" role="button" class="outline">View Order Details</a>
+</article>
+{% endblock %}

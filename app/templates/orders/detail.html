@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.id[:8] }}...{% endblock %}
+{% block content %}
+<h1>Order Details</h1>
+
+<article>
+    <header>
+        <strong>Status: <span class="badge">{{ order.status }}</span></strong>
+        <span style="float:right;">{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+    </header>
+
+    <h3>Items</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items %}
+            <tr>
+                <td>{{ item.name }} <small>({{ item.sku }})</small></td>
+                <td>৳{{ "%.2f"|format(item.unit_price) }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>৳{{ "%.2f"|format(item.total) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr><td colspan="3">Subtotal</td><td>৳{{ "%.2f"|format(order.subtotal) }}</td></tr>
+            <tr><td colspan="3">Tax</td><td>৳{{ "%.2f"|format(order.tax) }}</td></tr>
+            <tr><td colspan="3">Shipping</td><td>৳{{ "%.2f"|format(order.shipping) }}</td></tr>
+            <tr><th colspan="3">Total</th><th>৳{{ "%.2f"|format(order.grand_total) }}</th></tr>
+        </tfoot>
+    </table>
+
+    <h3>Timeline</h3>
+    <ul>
+        {% for event in order.events %}
+        <li>
+            <strong>{{ event.event_type }}</strong>
+            <small>{{ event.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+            {% if event.data %}
+            <br><small>{{ event.data }}</small>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+
+    {% if order.payments %}
+    <h3>Payment</h3>
+    <table>
+        <thead>
+            <tr><th>Method</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+            {% for payment in order.payments %}
+            <tr>
+                <td>{{ payment.method }}</td>
+                <td>৳{{ "%.2f"|format(payment.amount) }}</td>
+                <td>{{ payment.status }}</td>
+                <td>{{ payment.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {% if can_cancel %}
+    <form action="/orders/{{ order.id }}/cancel" method="post" style="margin-top:1rem;">
+        <button class="secondary" onclick="return confirm('Are you sure you want to cancel this order?')">Cancel Order</button>
+    </form>
+    {% endif %}
+</article>
+
+<a href="/orders" class="outline">← All Orders</a>
+{% endblock %}

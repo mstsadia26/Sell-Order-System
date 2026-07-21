@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family:sans-serif;max-width:600px;margin:auto;padding:20px;">
+    <h1>Order Update</h1>
+    <p>Your order <strong>#{{ order.id[:8] }}</strong> is now:</p>
+    <p style="font-size:1.2rem;padding:10px;background:#e8f5e9;border-radius:4px;">{{ order.status }}</p>
+    <p><a href="{{ app_url }}/orders/{{ order.id }}">View order details</a></p>
+</body>
+</html>

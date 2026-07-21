@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family:sans-serif;max-width:600px;margin:auto;padding:20px;">
+    <h1>Order Confirmed!</h1>
+    <p>Thank you for your order.</p>
+    <p><strong>Order ID:</strong> {{ order.id }}</p>
+    <p><strong>Total:</strong> ৳{{ "%.2f"|format(order.grand_total) }}</p>
+    <table style="width:100%;border-collapse:collapse;">
+        <thead>
+            <tr style="background:#f5f5f5;">
+                <th style="padding:8px;text-align:left;">Item</th>
+                <th style="padding:8px;">Qty</th>
+                <th style="padding:8px;">Price</th>
+                <th style="padding:8px;">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{ items_html|safe }}
+        </tbody>
+    </table>
+    <p><a href="{{ app_url }}/orders/{{ order.id }}">View your order</a></p>
+</body>
+</html>

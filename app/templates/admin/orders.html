@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Manage Orders{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<h1>Manage Orders</h1>
+<table>
+    <thead>
+        <tr>
+            <th>Order ID</th>
+            <th>Status</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Date</th>
+            <th>Update Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in orders %}
+        <tr>
+            {% set oid = order.id|string %}<td><a href="/dashboard/orders/{{ order.id }}"><code>{{ oid[:8] }}…</code></a></td>
+            <td>
+                {% set colors = {"confirmed":"blue","paid":"green","processing":"orange","shipped":"purple","delivered":"green","cancelled":"red","refunded":"red"} %}
+                <span style="color:{{ colors.get(order.status, 'gray') }};font-weight:bold;">{{ order.status }}</span>
+            </td>
+            <td>{{ order.items|length }}</td>
+            <td>৳{{ "%.2f"|format(order.grand_total) }}</td>
+            <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+                <form method="post" action="/dashboard/orders/{{ order.id }}/status" style="display:flex;gap:0.3rem;">
+                    <select name="status" style="padding:0.2rem;font-size:0.8rem;">
+                        <option value="confirmed" {% if order.status == "confirmed" %}selected{% endif %}>Confirmed</option>
+                        <option value="paid" {% if order.status == "paid" %}selected{% endif %}>Paid</option>
+                        <option value="processing" {% if order.status == "processing" %}selected{% endif %}>Processing</option>
+                        <option value="shipped" {% if order.status == "shipped" %}selected{% endif %}>Shipped</option>
+                        <option value="delivered" {% if order.status == "delivered" %}selected{% endif %}>Delivered</option>
+                        <option value="cancelled" {% if order.status == "cancelled" %}selected{% endif %}>Cancelled</option>
+                        <option value="refunded" {% if order.status == "refunded" %}selected{% endif %}>Refunded</option>
+                    </select>
+                    <button type="submit" class="outline secondary" style="padding:0.2rem 0.6rem;">Update</button>
+                    <a href="/dashboard/orders/{{ order.id }}" class="outline secondary" style="padding:0.2rem 0.6rem;font-size:0.8rem;">Detail</a>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Manage Products{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<h1>Manage Products</h1>
+<table>
+    <thead>
+        <tr>
+            <th>Image</th>
+            <th>SKU</th>
+            <th>Name</th>
+            <th>Price (৳)</th>
+            <th>Stock</th>
+            <th>Threshold</th>
+            <th>Active</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in products %}
+        <tr>
+            <td>
+                {% if p.image_url %}
+                <img src="{{ p.image_url }}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:6px;">
+                {% endif %}
+            </td>
+            <td><code>{{ p.sku }}</code></td>
+            <td>{{ p.name }}</td>
+            <td>
+                <form method="post" action="/dashboard/products/{{ p.id }}/update-stock" style="display:flex;gap:0.3rem;flex-wrap:wrap;align-items:center;">
+                <input type="number" name="price" value="{{ p.price }}" step="0.01" style="width:70px;">
+            </td>
+            <td><input type="number" name="stock_qty" value="{{ p.stock_qty }}" style="width:60px;"></td>
+            <td><input type="number" name="low_stock_threshold" value="{{ p.low_stock_threshold }}" style="width:50px;"></td>
+            <td>
+                <label>
+                    <input type="checkbox"
+                        hx-post="/dashboard/products/{{ p.id }}/toggle-active"
+                        hx-swap="none"
+                        {% if p.is_active %}checked{% endif %}>
+                </label>
+            </td>
+            <td>
+                <button type="submit" class="outline secondary" style="padding:0.2rem 0.6rem;">Save</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

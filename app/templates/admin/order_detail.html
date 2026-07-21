@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.id|string|truncate(12) }}{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<a href="/dashboard/orders" class="outline" style="margin-bottom:1rem;display:inline-block;">&larr; All Orders</a>
+
+{% set colors = {"confirmed":"blue","paid":"green","processing":"orange","shipped":"purple","delivered":"green","cancelled":"red","refunded":"red"} %}
+
+<h1 style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+  Order <code>{{ order.id }}</code>
+  <span style="color:{{ colors.get(order.status, 'gray') }};font-weight:bold;font-size:1rem;">{{ order.status }}</span>
+</h1>
+
+<p style="color:var(--muted-color);">
+  Created: {{ order.created_at.strftime('%Y-%m-%d %H:%M') }}
+  {% if order.updated_at and order.updated_at != order.created_at %}
+  &middot; Updated: {{ order.updated_at.strftime('%Y-%m-%d %H:%M') }}
+  {% endif %}
+</p>
+
+<form method="post" action="/dashboard/orders/{{ order.id }}/status" style="display:flex;gap:0.5rem;align-items:center;margin-bottom:2rem;flex-wrap:wrap;">
+  <label for="status" style="margin:0;font-weight:bold;">Update Status:</label>
+  <select name="status" id="status" style="width:auto;">
+    <option value="confirmed" {% if order.status == "confirmed" %}selected{% endif %}>Confirmed</option>
+    <option value="paid" {% if order.status == "paid" %}selected{% endif %}>Paid</option>
+    <option value="processing" {% if order.status == "processing" %}selected{% endif %}>Processing</option>
+    <option value="shipped" {% if order.status == "shipped" %}selected{% endif %}>Shipped</option>
+    <option value="delivered" {% if order.status == "delivered" %}selected{% endif %}>Delivered</option>
+    <option value="cancelled" {% if order.status == "cancelled" %}selected{% endif %}>Cancelled</option>
+    <option value="refunded" {% if order.status == "refunded" %}selected{% endif %}>Refunded</option>
+  </select>
+  <button type="submit" style="padding:0.3rem 1rem;">Update</button>
+</form>
+
+<div class="grid" style="grid-template-columns: 1fr 1fr; gap:1.5rem;">
+  <article>
+    <header><strong>Customer</strong></header>
+    {% if order.customer %}
+    <table>
+      <tr><th style="width:100px;">Name</th><td>{{ order.customer.name }}</td></tr>
+      <tr><th>Email</th><td>{{ order.customer.email }}</td></tr>
+      {% if order.customer.phone %}<tr><th>Phone</th><td>{{ order.customer.phone }}</td></tr>{% endif %}
+      {% if order.customer.shipping_address %}
+      <tr><th>Address</th><td><pre style="margin:0;white-space:pre-wrap;">{{ order.customer.shipping_address|tojson(indent=2) }}</pre></td></tr>
+      {% endif %}
+    </table>
+    {% else %}
+    <p style="color:var(--muted-color);">Guest checkout (session: <code>{{ order.session_id }}</code>)</p>
+    {% endif %}
+  </article>
+
+  <article>
+    <header><strong>Order Summary</strong></header>
+    <table>
+      <tr><th style="width:120px;">Subtotal</th><td>৳{{ "%.2f"|format(order.subtotal) }}</td></tr>
+      <tr><th>Tax</th><td>৳{{ "%.2f"|format(order.tax) }}</td></tr>
+      <tr><th>Shipping</th><td>৳{{ "%.2f"|format(order.shipping) }}</td></tr>
+      {% if order.discount %}<tr><th>Discount</th><td>-৳{{ "%.2f"|format(order.discount) }}</td></tr>{% endif %}
+      <tr><th><strong>Grand Total</strong></th><td><strong>৳{{ "%.2f"|format(order.grand_total) }}</strong></td></tr>
+    </table>
+    {% if order.notes %}
+    <details>
+      <summary>Notes</summary>
+      <p>{{ order.notes }}</p>
+    </details>
+    {% endif %}
+  </article>
+</div>
+
+<h2>Items ({{ order.items|length }})</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Product</th>
+      <th>SKU</th>
+      <th>Price</th>
+      <th>Qty</th>
+      <th>Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in order.items %}
+    <tr>
+      <td>
+        {% if item.product and item.product.image_url %}
+        <img src="{{ item.product.image_url }}" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:0.5rem;">
+        {% endif %}
+        {{ item.name }}
+      </td>
+      <td><code>{{ item.sku }}</code></td>
+      <td>৳{{ "%.2f"|format(item.unit_price) }}</td>
+      <td>{{ item.quantity }}</td>
+      <td>৳{{ "%.2f"|format(item.total) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if order.payments %}
+<h2>Payments ({{ order.payments|length }})</h2>
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Method</th>
+      <th>Amount</th>
+      <th>Status</th>
+      <th>Date</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for payment in order.payments %}
+    <tr>
+      <td><code>{{ payment.id|string|truncate(12) }}</code></td>
+      <td>{{ payment.method or "—" }}</td>
+      <td>৳{{ "%.2f"|format(payment.amount) }}</td>
+      <td><span style="font-weight:bold;">{{ payment.status }}</span></td>
+      <td>{{ payment.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if order.events %}
+<h2>Timeline ({{ order.events|length }})</h2>
+<article>
+  <ul style="list-style:none;padding:0;">
+    {% for event in order.events %}
+    <li style="padding:0.5rem 0;border-bottom:1px solid var(--muted-border-color);display:flex;gap:1rem;align-items:flex-start;">
+      <span style="white-space:nowrap;color:var(--muted-color);font-size:0.85rem;min-width:140px;">{{ event.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+      <span><strong>{{ event.event_type }}</strong></span>
+      {% if event.data %}
+      <pre style="margin:0;font-size:0.85rem;color:var(--muted-color);">{{ event.data }}</pre>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</article>
+{% endif %}
+
+<a href="/dashboard/orders" class="outline" style="margin-top:1rem;display:inline-block;">&larr; All Orders</a>
+{% endblock %}

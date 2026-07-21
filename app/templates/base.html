@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MStore{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body>
+    <nav class="container-fluid">
+        <ul>
+            <li><a href="/products"><img src="/static/logo.svg" alt="MStore" style="height:32px;vertical-align:middle;"></a></li>
+        </ul>
+        <ul>
+            <li><a href="/cart" class="contrast">🛒 Cart <span id="cart-count" class="badge">0</span></a></li>
+            <li><a href="/orders" class="contrast">📦 Orders</a></li>
+            <li><a href="/admin" class="contrast">⚙️ Admin</a></li>
+            <li>
+                {% if user %}
+                <span style="margin-right:0.5rem;">👤 {{ user.name }}</span>
+                <form action="/auth/logout" method="post" style="display:inline;">
+                    <button class="outline secondary" style="padding:0.2rem 0.8rem;">Logout</button>
+                </form>
+                {% else %}
+                <a href="/auth/login" class="contrast">🔑 Login</a>
+                {% endif %}
+            </li>
+        </ul>
+    </nav>
+
+    <div id="toast-container"></div>
+
+    {% if flash %}
+    <div class="container">
+        <output style="margin-top:1rem;">{{ flash }}</output>
+    </div>
+    {% endif %}
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="container-fluid" style="text-align:center;padding:2rem;margin-top:2rem;border-top:1px solid var(--muted-border-color);">
+        <small>© 2026 MStore. All rights reserved.</small>
+    </footer>
+</body>
+</html>

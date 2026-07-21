@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Stock Movements{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<h1>Stock Movements</h1>
+<table>
+    <thead>
+        <tr>
+            <th>Time</th>
+            <th>Product ID</th>
+            <th>Qty</th>
+            <th>Type</th>
+            <th>Reference</th>
+            <th>Note</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for m in movements %}
+        <tr>
+            <td>{{ m.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td><code>{{ m.product_id|string|truncate(12) }}</code></td>
+            <td>
+                {% if m.quantity > 0 %}
+                <span style="color:green;">+{{ m.quantity }}</span>
+                {% else %}
+                <span style="color:red;">{{ m.quantity }}</span>
+                {% endif %}
+            </td>
+            <td>{{ m.movement_type }}</td>
+            <td>{{ m.reference or '-' }}</td>
+            <td>{{ m.note or '-' }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<article style="max-width:400px;margin:auto;">
+    <h1>Login</h1>
+    <form action="/auth/login" method="post">
+        <label>
+            Email
+            <input type="email" name="email" required>
+        </label>
+        <label>
+            Password
+            <input type="password" name="password" required>
+        </label>
+        <button type="submit">Login</button>
+    </form>
+    <p>Don't have an account? <a href="/auth/register">Register</a></p>
+</article>
+{% endblock %}

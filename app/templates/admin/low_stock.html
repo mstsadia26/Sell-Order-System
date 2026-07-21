@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Low Stock{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<h1>Low Stock Products</h1>
+{% if not products %}
+    <p>All products have sufficient stock.</p>
+{% else %}
+    <table>
+        <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Name</th>
+                <th>Stock</th>
+                <th>Threshold</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+            <tr>
+                <td>{{ p.sku }}</td>
+                <td>{{ p.name }}</td>
+                <td>
+                    {% if p.stock_qty <= 0 %}
+                    <span style="color:red;font-weight:bold;">{{ p.stock_qty }}</span>
+                    {% else %}
+                    <span style="color:orange;">{{ p.stock_qty }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ p.low_stock_threshold }}</td>
+                <td>
+                    <form method="post" action="/dashboard/inventory/restock/{{ p.id }}" style="display:flex;gap:0.3rem;">
+                        <input type="number" name="quantity" placeholder="Add qty" required style="width:100px;">
+                        <button type="submit" class="outline secondary">Restock</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{% endblock %}

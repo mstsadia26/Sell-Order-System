@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<h1>Products</h1>
+
+<form method="get" action="/products" style="margin-bottom:1.5rem;">
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:end;">
+        <fieldset style="flex:2;min-width:200px;margin:0;">
+            <input type="search" name="search" placeholder="Search products..." value="{{ search }}" aria-label="Search">
+        </fieldset>
+        <fieldset style="flex:1;min-width:100px;margin:0;">
+            <input type="number" name="min_price" placeholder="Min ৳" value="{{ min_price }}" step="0.01" aria-label="Min price">
+        </fieldset>
+        <fieldset style="flex:1;min-width:100px;margin:0;">
+            <input type="number" name="max_price" placeholder="Max ৳" value="{{ max_price }}" step="0.01" aria-label="Max price">
+        </fieldset>
+        <button type="submit" style="flex:0 0 auto;">Filter</button>
+        {% if search or min_price or max_price %}
+        <a href="/products" class="outline secondary" style="flex:0 0 auto;">Clear</a>
+        {% endif %}
+    </div>
+</form>
+
+{% if not products %}
+    <p>No products match your criteria. <a href="/products">Clear filters</a></p>
+{% else %}
+    <p style="color:var(--muted-color);margin-bottom:1.25rem;">{{ products|length }} product(s) found</p>
+    <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+        {% for product in products %}
+        <article class="product-card">
+            {% if product.image_url %}
+            <a href="/products/{{ product.id }}">
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+            </a>
+            {% endif %}
+            <div class="card-body">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                    <h3 class="card-title"><a href="/products/{{ product.id }}">{{ product.name }}</a></h3>
+                    <span class="card-price">৳{{ "%.2f"|format(product.price) }}</span>
+                </div>
+                <p class="card-desc">{{ product.description[:100] }}{% if product.description|length > 100 %}...{% endif %}</p>
+            </div>
+            <div class="card-footer">
+                <small>SKU: {{ product.sku }} · Stock: {{ product.stock_qty }}</small>
+                <button
+                    class="outline"
+                    hx-get="/products/{{ product.id }}/add-to-cart"
+                    hx-target="#cart-count"
+                    hx-swap="innerHTML"
+                    {% if product.stock_qty < 1 %}disabled{% endif %}
+                >
+                    {% if product.stock_qty < 1 %}Sold Out{% else %}Add to Cart{% endif %}
+                </button>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}
